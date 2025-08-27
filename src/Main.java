@@ -3,52 +3,68 @@ import java.util.*;
 class Book {
     int id;
     String name;
-    String author;
-    boolean available;
+    boolean isAvailable;
 
-    public Book(int id, String name, String author, boolean available_count) {
+    public Book(int id, String name) {
         this.id = id;
         this.name = name;
-        this.author = author;
-        this.available = available_count;
+        this.isAvailable = true;
     }
 
     @Override
     public String toString() {
-        return "Book{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", author='" + author + '\'' +
-                ", available=" + available +
+        return "BOOK{" +
+                "ID=" + id +
+                ", NAME='" + name + '\'' +
+                ", AVAILABLE=" + isAvailable +
                 '}';
     }
 }
 
 class User {
-    int user_id;
-    String User_name;
-    ArrayList<String> borrowedBooks;
+    int id;
+    String name;
+    List<Book> borrowedBooks;
 
-    public User(int user_id, String user_name) {
-        this.user_id = user_id;
-        this.User_name = user_name;
+    public User(int id, String name) {
+        this.id = id;
+        this.name = name;
         this.borrowedBooks = new ArrayList<>();
+    }
+
+    public void borrowBook(Book book) {
+        if (book.isAvailable) {
+            borrowedBooks.add(book);
+            book.isAvailable = false;
+            System.out.println("BOOK BORROWED SUCCESSFULLY: " + book.name);
+        } else {
+            System.out.println("BOOK IS NOT AVAILABLE.");
+        }
+    }
+
+    public void returnBook(Book book) {
+        if (borrowedBooks.contains(book)) {
+            borrowedBooks.remove(book);
+            book.isAvailable = true;
+            System.out.println("BOOK RETURNED SUCCESSFULLY: " + book.name);
+        } else {
+            System.out.println("YOU DID NOT BORROW THIS BOOK.");
+        }
     }
 
     @Override
     public String toString() {
-        return "User{" +
-                "user_id=" + user_id +
-                ", User_name='" + User_name + '\'' +
-                ", borrowedBooks=" + borrowedBooks +
+        return "USER{" +
+                "ID=" + id +
+                ", NAME='" + name + '\'' +
+                ", BORROWED BOOKS=" + borrowedBooks +
                 '}';
     }
 }
 
 public class Main {
-
-    static ArrayList<Book> book = new ArrayList<>();
-    static ArrayList<User> user = new ArrayList<>();
+    static List<Book> books = new ArrayList<>();
+    static List<User> users = new ArrayList<>();
 
     public static void addBook(Scanner sc) {
         System.out.println("ENTER BOOK ID:");
@@ -56,144 +72,140 @@ public class Main {
         sc.nextLine();
         System.out.println("ENTER BOOK NAME:");
         String name = sc.nextLine();
-        System.out.println("ENTER AUTHOR NAME:");
-        String authorname = sc.nextLine();
-        book.add(new Book(id, name, authorname, true));
+        books.add(new Book(id, name));
         System.out.println("BOOK ADDED SUCCESSFULLY.");
     }
 
-    public static void deleteBook(Scanner sc) {
-        System.out.println("ENTER ID TO DELETE:");
+    public static void addUser(Scanner sc) {
+        System.out.println("ENTER USER ID:");
         int id = sc.nextInt();
-        Iterator<Book> itr = book.iterator();
-        while (itr.hasNext()) {
-            Book b = itr.next();
-            if (b.id == id) {
-                itr.remove();
-                System.out.println("DELETED SUCCESSFULLY.");
-                return;
+        sc.nextLine();
+        System.out.println("ENTER USER NAME:");
+        String name = sc.nextLine();
+        users.add(new User(id, name));
+        System.out.println("USER ADDED SUCCESSFULLY.");
+    }
+
+    public static void viewBooks() {
+        if (books.isEmpty()) {
+            System.out.println("NO BOOKS AVAILABLE.");
+        } else {
+            for (Book b : books) {
+                System.out.println(b.toString());
             }
         }
-        System.out.println("BOOK NOT FOUND.");
+    }
+
+    public static void viewUsers() {
+        if (users.isEmpty()) {
+            System.out.println("NO USERS AVAILABLE.");
+        } else {
+            for (User u : users) {
+                System.out.println(u.toString());
+            }
+        }
     }
 
     public static void borrowBook(Scanner sc) {
-        System.out.println("ENTER USER ID");
-        int userid = sc.nextInt();
-        sc.nextLine();
-        User u = findUserById(userid);
-        String usrname = "";
-        if (u == null) {
-            System.out.println("ENTER YOUR NAME:");
-            usrname = sc.nextLine();
-        }
-        System.out.println("ENTER BOOK ID TO BORROW:");
-        int id = sc.nextInt();
-        Book b = findBookById(id);
-        if (b != null && b.available) {
-            if (u != null) {
-                u.borrowedBooks.add(b.name);
-                b.available = false;
-                System.out.println("BOOK BORROWED SUCCESSFULLY.");
-            } else {
-                User newUser = new User(userid, usrname);
-                newUser.borrowedBooks.add(b.name);
-                user.add(newUser);
-                b.available = false;
-                System.out.println("BOOK BORROWED SUCCESSFULLY.");
+        System.out.println("ENTER USER ID:");
+        int userId = sc.nextInt();
+        System.out.println("ENTER BOOK ID:");
+        int bookId = sc.nextInt();
+
+        User user = null;
+        Book book = null;
+
+        for (User u : users) {
+            if (u.id == userId) {
+                user = u;
+                break;
             }
+        }
+
+        for (Book b : books) {
+            if (b.id == bookId) {
+                book = b;
+                break;
+            }
+        }
+
+        if (user != null && book != null) {
+            user.borrowBook(book);
         } else {
-            System.out.println("BOOK NOT AVAILABLE");
+            System.out.println("USER OR BOOK NOT FOUND.");
         }
     }
 
     public static void returnBook(Scanner sc) {
-        System.out.println("ENTER USER ID");
-        int userid = sc.nextInt();
-        System.out.println("ENTER BOOK ID TO RETURN:");
-        int id = sc.nextInt();
-        User u = findUserById(userid);
-        Book b = findBookById(id);
-        if (u != null && b != null && u.borrowedBooks.contains(b.name)) {
-            b.available = true;
-            u.borrowedBooks.remove(b.name);
-            System.out.println("BOOK RETURNED SUCCESSFULLY.");
+        System.out.println("ENTER USER ID:");
+        int userId = sc.nextInt();
+        System.out.println("ENTER BOOK ID:");
+        int bookId = sc.nextInt();
+
+        User user = null;
+        Book book = null;
+
+        for (User u : users) {
+            if (u.id == userId) {
+                user = u;
+                break;
+            }
+        }
+
+        for (Book b : books) {
+            if (b.id == bookId) {
+                book = b;
+                break;
+            }
+        }
+
+        if (user != null && book != null) {
+            user.returnBook(book);
         } else {
-            System.out.println("INVALID RETURN.");
+            System.out.println("USER OR BOOK NOT FOUND.");
         }
-    }
-
-    public static void viewBooks() {
-        if (book.isEmpty()) {
-            System.out.println("NO BOOKS AVAILABLE.");
-            return;
-        }
-        for (Book b : book) {
-            System.out.println(b.toString());
-        }
-    }
-
-    public static void viewUser() {
-        if (user.isEmpty()) {
-            System.out.println("NO USERS AVAILABLE.");
-            return;
-        }
-        for (User u : user) {
-            System.out.println(u.toString());
-        }
-    }
-
-    private static User findUserById(int id) {
-        for (User u : user) {
-            if (u.user_id == id) return u;
-        }
-        return null;
-    }
-
-    private static Book findBookById(int id) {
-        for (Book b : book) {
-            if (b.id == id) return b;
-        }
-        return null;
     }
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
+
         while (true) {
-            System.out.println("=========== LIBRARY MANAGEMENT SYSTEM ============");
+            System.out.println("=========== LIBRARY MANAGEMENT SYSTEM ===========");
             System.out.println("1. ADD BOOK");
-            System.out.println("2. DELETE BOOK");
+            System.out.println("2. ADD USER");
             System.out.println("3. VIEW BOOKS");
-            System.out.println("4. BORROW BOOK");
-            System.out.println("5. RETURN BOOK");
-            System.out.println("6. VIEW USER");
+            System.out.println("4. VIEW USERS");
+            System.out.println("5. BORROW BOOK");
+            System.out.println("6. RETURN BOOK");
             System.out.println("7. EXIT");
+
+            System.out.println("ENTER YOUR CHOICE:");
             int choice = sc.nextInt();
+
             switch (choice) {
                 case 1:
                     addBook(sc);
                     break;
                 case 2:
-                    deleteBook(sc);
+                    addUser(sc);
                     break;
                 case 3:
                     viewBooks();
                     break;
                 case 4:
-                    borrowBook(sc);
+                    viewUsers();
                     break;
                 case 5:
-                    returnBook(sc);
+                    borrowBook(sc);
                     break;
                 case 6:
-                    viewUser();
+                    returnBook(sc);
                     break;
                 case 7:
-                    System.out.println("EXIT SUCCESSFULL");
+                    System.out.println("EXIT SUCCESSFUL.");
                     return;
                 default:
-                    System.out.println("INVALID CHOICE");
-                    break;
+                    System.out.println("INVALID CHOICE. TRY AGAIN.");
             }
         }
     }
